@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Final Boss Fireworks Web View</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: Arial;
+  color: white;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+  z-index: 2;
+}
+
+h1 {
+  font-size: 42px;
+  background: linear-gradient(90deg, red, white, blue);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: red;
+  color: white;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="c"></canvas>
+
+<div class="center">
+  <h1>FINAL BOSS MODE</h1>
+  <p>Interactive Fireworks Web Engine</p>
+  <button onclick="burst()">Trigger Burst</button>
+</div>
+
+<script>
+
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+
+c.width = window.innerWidth;
+c.height = window.innerHeight;
+
+window.onresize = () => {
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+};
+
+let parts = [];
+
+function Particle(x,y){
+  this.x=x;
+  this.y=y;
+  this.vx=(Math.random()-0.5)*10;
+  this.vy=(Math.random()-0.5)*10;
+  this.life=1;
+  this.color=`hsl(${Math.random()*360},100%,60%)`;
+}
+
+Particle.prototype.update=function(){
+  this.x+=this.vx;
+  this.y+=this.vy;
+  this.life-=0.02;
+}
+
+Particle.prototype.draw=function(){
+  ctx.globalAlpha=this.life;
+  ctx.fillStyle=this.color;
+  ctx.beginPath();
+  ctx.arc(this.x,this.y,2,0,Math.PI*2);
+  ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+function burst(){
+  for(let i=0;i<60;i++){
+    parts.push(new Particle(
+      window.innerWidth/2,
+      window.innerHeight/2
+    ));
+  }
+}
+
+function loop(){
+  ctx.fillStyle="rgba(0,0,0,0.15)";
+  ctx.fillRect(0,0,c.width,c.height);
+
+  parts.forEach((p,i)=>{
+    p.update();
+    p.draw();
+    if(p.life<=0) parts.splice(i,1);
+  });
+
+  requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
